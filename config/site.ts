@@ -1,6 +1,6 @@
 export const siteConfig = {
-  name: "Media Player",
-  tagline: "Fast, Modern Media Player",
-  description: "A fast and modern media player for Windows and Android.",
+  name: "Playit Media Player",
+  tagline: "Media, made simple",
+  description: "Meet Playit — a modern home for your videos and music. Enjoy a clean media experience across Windows and Android.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "",
 };

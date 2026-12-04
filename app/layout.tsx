@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const base = siteConfig.url || "http://localhost:3000";
 const title = `${siteConfig.name} — ${siteConfig.tagline}`;
-const description = "Download the official Media Player for Windows and Android. Play your videos and music with a fast, modern media player.";
+const description = "Download Playit Media Player for Windows and Android. Enjoy your videos, music and playlists in a clean, modern media player.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(base),

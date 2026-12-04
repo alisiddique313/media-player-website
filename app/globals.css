@@ -5,9 +5,24 @@
 @layer base {
   html { scroll-behavior: smooth; color-scheme: dark; }
   body { @apply bg-ink text-slate-200 antialiased; }
-  :focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+  ::selection { background: rgba(34,211,238,.3); color: white; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
+.playit-hero { background: radial-gradient(ellipse at 72% 42%, rgba(11,78,120,.22), transparent 42%), linear-gradient(115deg,#05070d 5%,#08121d 58%,#0a101b 100%); }
+.hero-orb { position:absolute; pointer-events:none; border-radius:9999px; filter:blur(90px); opacity:.48; }
+.hero-orb-blue { width:420px;height:420px;right:8%;top:8%;background:#075985; }
+.hero-orb-amber { width:260px;height:260px;right:25%;bottom:-15%;background:#9a3412;opacity:.2; }
+.hero-gradient-text { background:linear-gradient(100deg,#f8fafc 0%,#67e8f9 43%,#60a5fa 72%,#c4b5fd 100%);-webkit-background-clip:text;background-clip:text;color:transparent; }
+.hero-download-primary { background:linear-gradient(105deg,#fbbf24,#f97316)!important;color:#160d05!important;box-shadow:0 12px 35px rgba(249,115,22,.2);font-weight:800!important; }
+.hero-download-primary:hover { filter:brightness(1.08);transform:translateY(-2px); }
+.hero-secondary { border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.045); }
+.hero-visual-glow { position:absolute;inset:8% -5% -8% 5%;border-radius:50%;background:linear-gradient(120deg,rgba(14,165,233,.22),rgba(124,58,237,.16),rgba(249,115,22,.12));filter:blur(55px); }
+.player-stage { background:radial-gradient(ellipse at 70% 35%,rgba(56,189,248,.35),transparent 30%),radial-gradient(ellipse at 28% 70%,rgba(124,58,237,.45),transparent 35%),linear-gradient(130deg,#07101f,#111a38 48%,#27152d); }
+.stage-stars { position:absolute;inset:0;opacity:.45;background-image:radial-gradient(2px 2px at 12% 25%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 70% 18%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 84% 72%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 40% 80%,#fff 50%,transparent 60%),radial-gradient(1px 1px at 55% 45%,#fff 50%,transparent 60%); }
+.stage-planet { position:absolute;width:34%;aspect-ratio:1;border-radius:50%;right:12%;top:8%;background:radial-gradient(circle at 30% 28%,#bae6fd,#2563eb 35%,#172554 68%,#070b18 75%);box-shadow:0 0 70px rgba(59,130,246,.3);opacity:.65; }
+.stage-horizon { position:absolute;left:-10%;right:-10%;bottom:-42%;height:75%;border-radius:50%;background:linear-gradient(180deg,rgba(14,165,233,.22),rgba(124,58,237,.2) 35%,transparent 70%);filter:blur(12px);border-top:1px solid rgba(125,211,252,.5); }
+.hero-float-card { animation:float-card 6s ease-in-out infinite; }
+@keyframes float-card { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none!important;transition:none!important;scroll-behavior:auto!important; } }

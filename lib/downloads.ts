@@ -3,14 +3,14 @@ export type Platform = "windows" | "android";
 export const downloads = {
   windows: {
     version: "1.0.0",
-    fileName: "MediaPlayer-Windows.exe",
+    fileName: "Playit-Windows.exe",
     fileSize: "24.5 MB",
     requirements: "Windows 10 or later",
     url: process.env.NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL ?? "",
   },
   android: {
     version: "1.0.0",
-    fileName: "MediaPlayer-Android.apk",
+    fileName: "Playit-Android.apk",
     fileSize: "18.2 MB",
     requirements: "Android 8 or later",
     url: process.env.NEXT_PUBLIC_ANDROID_DOWNLOAD_URL ?? "",
