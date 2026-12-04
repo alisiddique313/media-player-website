@@ -19,11 +19,11 @@ export default function HomePage() {
       <PlatformSection />
       <FeatureGrid />
       <ProductShowcase />
-      <section className="py-20">
+      <section className="border-y border-white/[0.06] bg-[#080d16] py-20">
         <Container>
-          <SectionHeading title="See it in action" description="Select a screenshot to view it larger." />
+          <SectionHeading title="A closer look at Playit" description="Explore the player experience across your devices." />
           <ScreenshotGallery items={screenshots.slice(0, 3)} />
-          <div className="mt-8 text-center"><Button href="/screenshots" variant="secondary">View all screenshots</Button></div>
+          <div className="mt-8 text-center"><Button href="/screenshots" variant="secondary">Explore all screenshots</Button></div>
         </Container>
       </section>
       <SystemRequirements />
