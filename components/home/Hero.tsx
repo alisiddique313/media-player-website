@@ -3,7 +3,7 @@ import { ArrowRight, AudioLines, Captions, Clapperboard, MonitorPlay, Play, Spar
 import Container from "@/components/ui/Container";
 import Badge from "@/components/ui/Badge";
 import DownloadButton from "@/components/downloads/DownloadButton";
-import { platformMeta } from "@/lib/downloads";
+import { getLatestDownloads, platformMeta } from "@/lib/downloads";
 
 const highlights = [
   { icon: MonitorPlay, label: "Smooth playback" },
@@ -11,7 +11,9 @@ const highlights = [
   { icon: AudioLines, label: "Video & music" },
 ];
 
-export default function Hero() {
+export default async function Hero() {
+  const releases = await getLatestDownloads();
+
   return (
     <section className="playit-hero relative isolate overflow-hidden border-b border-white/[0.06]">
       <div aria-hidden="true" className="hero-orb hero-orb-blue" />
@@ -26,7 +28,11 @@ export default function Hero() {
             Bring your videos, music and playlists together. Meet Playit — a clean, capable media experience designed to keep the focus on what you love to watch and hear.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <DownloadButton platform="windows" label={platformMeta.windows.heroLabel} className="hero-download-primary w-full sm:w-auto" />
+            <DownloadButton
+              href={releases.windows?.url}
+              label={platformMeta.windows.heroLabel}
+              className="hero-download-primary w-full sm:w-auto"
+            />
             <Link href="/features" className="hero-secondary inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/10">
               <Play className="h-4 w-4 fill-current" /> Explore features <ArrowRight className="h-4 w-4" />
             </Link>
@@ -34,7 +40,7 @@ export default function Hero() {
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-400">
             <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Windows 10 / 11</span>
             <span>Android support</span>
-            <span>Version 1.0.0</span>
+            <span>Desktop {releases.windows?.version ?? "—"} · Android {releases.android?.version ?? "—"}</span>
           </div>
           <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/10 pt-6">
             {highlights.map(({ icon: Icon, label }) => <div key={label} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300"><Icon className="h-4 w-4 text-cyan-300" />{label}</div>)}
