@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-const REFRESH_INTERVAL_MS = 60_000;
+// Refresh the server-rendered release cards twice per minute. The server-side
+// GitHub response cache is 15 seconds, so a new release is normally visible
+// within about 45 seconds while avoiding a GitHub API request per page view.
+const REFRESH_INTERVAL_MS = 30_000;
 
 export default function ReleaseAutoRefresh() {
   const router = useRouter();
