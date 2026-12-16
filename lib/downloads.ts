@@ -61,7 +61,9 @@ async function getPlatformRelease(platform: Platform): Promise<ReleaseDownload |
           Accept: "application/vnd.github+json",
           "X-GitHub-Api-Version": "2022-11-28",
         },
-        next: { revalidate: 60 },
+        // Keep the shared server cache short so newly published releases and
+        // their uploaded assets appear quickly without calling GitHub per visitor.
+        next: { revalidate: 15 },
       },
     );
 
@@ -70,6 +72,8 @@ async function getPlatformRelease(platform: Platform): Promise<ReleaseDownload |
     const release = (await response.json()) as GitHubRelease;
     if (release.draft || release.prerelease) return null;
 
+    // Prefer the Windows installer; use the portable archive only if no EXE
+    // has been uploaded to the release yet.
     const asset =
       platform === "windows"
         ? release.assets.find((item) => item.name.toLowerCase().endsWith(".exe")) ??
