@@ -1,23 +1,103 @@
 export type Platform = "windows" | "android";
 
-export const downloads = {
-  windows: {
-    version: "1.0.0",
-    fileName: "Playit-Windows.exe",
-    fileSize: "24.5 MB",
-    requirements: "Windows 10 or later",
-    url: process.env.NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL ?? "",
-  },
-  android: {
-    version: "1.0.0",
-    fileName: "Playit-Android.apk",
-    fileSize: "18.2 MB",
-    requirements: "Android 8 or later",
-    url: process.env.NEXT_PUBLIC_ANDROID_DOWNLOAD_URL ?? "",
-  },
+export type ReleaseDownload = {
+  version: string;
+  fileName: string;
+  fileSize: string;
+  requirements: string;
+  url: string;
+  releaseUrl: string;
+  publishedAt: string;
+  releaseNotes: string;
+};
+
+type GitHubRelease = {
+  tag_name: string;
+  html_url: string;
+  published_at: string | null;
+  body: string | null;
+  draft: boolean;
+  prerelease: boolean;
+  assets: Array<{
+    name: string;
+    size: number;
+    browser_download_url: string;
+  }>;
+};
+
+const repositories: Record<Platform, string> = {
+  windows: "alisiddique313/playit-media-player",
+  android: "alisiddique313/Playit-Mobile",
 };
 
 export const platformMeta = {
-  windows: { label: "Windows", short: "Windows 10/11", ext: ".EXE", heroLabel: "Download for Windows", cardLabel: "Download .EXE" },
-  android: { label: "Android", short: "Android 8+", ext: ".APK", heroLabel: "Download for Android", cardLabel: "Download .APK" },
+  windows: {
+    label: "Windows",
+    short: "Windows 10/11",
+    ext: ".EXE",
+    heroLabel: "Download for Windows",
+    cardLabel: "Download for Windows",
+  },
+  android: {
+    label: "Android",
+    short: "Android 8+",
+    ext: ".APK",
+    heroLabel: "Download for Android",
+    cardLabel: "Download APK",
+  },
 } satisfies Record<Platform, Record<string, string>>;
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function getPlatformRelease(platform: Platform): Promise<ReleaseDownload | null> {
+  try {
+    const response = await fetch(
+      `https://api.github.com/repos/${repositories[platform]}/releases/latest`,
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        next: { revalidate: 300 },
+      },
+    );
+
+    if (!response.ok) return null;
+
+    const release = (await response.json()) as GitHubRelease;
+    if (release.draft || release.prerelease) return null;
+
+    const asset =
+      platform === "windows"
+        ? release.assets.find((item) => item.name.toLowerCase().endsWith(".exe")) ??
+          release.assets.find((item) => item.name.toLowerCase().endsWith(".zip"))
+        : release.assets.find((item) => item.name.toLowerCase().endsWith(".apk"));
+
+    if (!asset) return null;
+
+    return {
+      version: release.tag_name,
+      fileName: asset.name,
+      fileSize: formatFileSize(asset.size),
+      requirements: platformMeta[platform].short,
+      url: asset.browser_download_url,
+      releaseUrl: release.html_url,
+      publishedAt: release.published_at ?? "",
+      releaseNotes: release.body?.trim() ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getLatestDownloads(): Promise<Record<Platform, ReleaseDownload | null>> {
+  const [windows, android] = await Promise.all([
+    getPlatformRelease("windows"),
+    getPlatformRelease("android"),
+  ]);
+
+  return { windows, android };
+}
