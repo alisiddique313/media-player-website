@@ -69,8 +69,6 @@ async function getPlatformRelease(platform: Platform): Promise<ReleaseDownload |
           Accept: "application/vnd.github+json",
           "X-GitHub-Api-Version": "2022-11-28",
         },
-        // Keep the shared server cache short so newly published releases and
-        // their uploaded assets appear quickly without calling GitHub per visitor.
         next: { revalidate: 15 },
       },
     );
@@ -80,8 +78,6 @@ async function getPlatformRelease(platform: Platform): Promise<ReleaseDownload |
     const release = (await response.json()) as GitHubRelease;
     if (release.draft || release.prerelease) return null;
 
-    // Prefer the Windows installer; use the portable archive only if no EXE
-    // has been uploaded to the release yet.
     const asset =
       platform === "windows"
         ? release.assets.find((item) => item.name.toLowerCase().endsWith(".exe")) ??
@@ -121,7 +117,10 @@ export async function getInstantMirrorRelease(): Promise<InstantMirrorRelease | 
     const release = (await response.json()) as GitHubRelease;
     if (release.draft || release.prerelease) return null;
 
-    const windows = release.assets.find((item) => item.name.toLowerCase().endsWith(".zip"));
+    // Instant Mirror publishes a Windows setup installer (.exe), not a ZIP.
+    // Match the installer first so the Windows card never stays unavailable
+    // just because the release no longer contains a portable archive.
+    const windows = release.assets.find((item) => item.name.toLowerCase().endsWith(".exe"));
     const android = release.assets.find((item) => item.name.toLowerCase().endsWith(".apk"));
     const toAsset = (asset: GitHubRelease["assets"][number] | undefined) =>
       asset
@@ -148,7 +147,6 @@ export async function getLatestDownloads(): Promise<Record<Platform, ReleaseDown
 
   return { windows, android };
 }
-
 
 /** Latest installable Android build for the standalone 2048 Puzzle game. */
 export async function getPuzzleGameRelease(): Promise<ReleaseDownload | null> {
