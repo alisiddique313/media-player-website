@@ -5,6 +5,7 @@ import PlatformDownload from "@/components/downloads/PlatformDownload";
 import { siteConfig } from "@/config/site";
 import ReleaseAutoRefresh from "@/components/downloads/ReleaseAutoRefresh";
 import InstantMirrorDownload from "@/components/downloads/InstantMirrorDownload";
+import PuzzleGameDownload from "@/components/downloads/PuzzleGameDownload";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -20,6 +21,7 @@ export default function Page() {
       <SectionHeading as="h1" title={`Download ${siteConfig.name}`} description="Choose your platform." />
       <PlatformDownload />
       <InstantMirrorDownload />
+      <PuzzleGameDownload />
       <ReleaseAutoRefresh />
     </Container></section>
   );
