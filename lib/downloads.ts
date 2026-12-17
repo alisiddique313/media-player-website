@@ -1,5 +1,13 @@
 export type Platform = "windows" | "android";
 
+export type InstantMirrorRelease = {
+  version: string;
+  releaseUrl: string;
+  publishedAt: string;
+  windows: { fileName: string; fileSize: string; url: string } | null;
+  android: { fileName: string; fileSize: string; url: string } | null;
+};
+
 export type ReleaseDownload = {
   version: string;
   fileName: string;
@@ -91,6 +99,41 @@ async function getPlatformRelease(platform: Platform): Promise<ReleaseDownload |
       releaseUrl: release.html_url,
       publishedAt: release.published_at ?? "",
       releaseNotes: release.body?.trim() ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getInstantMirrorRelease(): Promise<InstantMirrorRelease | null> {
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/alisiddique313/instant-mirror/releases/latest",
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        next: { revalidate: 15 },
+      },
+    );
+    if (!response.ok) return null;
+    const release = (await response.json()) as GitHubRelease;
+    if (release.draft || release.prerelease) return null;
+
+    const windows = release.assets.find((item) => item.name.toLowerCase().endsWith(".zip"));
+    const android = release.assets.find((item) => item.name.toLowerCase().endsWith(".apk"));
+    const toAsset = (asset: GitHubRelease["assets"][number] | undefined) =>
+      asset
+        ? { fileName: asset.name, fileSize: formatFileSize(asset.size), url: asset.browser_download_url }
+        : null;
+
+    return {
+      version: release.tag_name,
+      releaseUrl: release.html_url,
+      publishedAt: release.published_at ?? "",
+      windows: toAsset(windows),
+      android: toAsset(android),
     };
   } catch {
     return null;
