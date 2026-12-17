@@ -148,3 +148,50 @@ export async function getLatestDownloads(): Promise<Record<Platform, ReleaseDown
 
   return { windows, android };
 }
+
+
+export type PuzzleGameRelease = {
+  version: string;
+  releaseUrl: string;
+  publishedAt: string;
+  apk: { fileName: string; fileSize: string; url: string } | null;
+};
+
+export async function getPuzzleGameRelease(): Promise<PuzzleGameRelease | null> {
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/alisiddique313/puzzle-game/releases/latest",
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        next: { revalidate: 15 },
+      },
+    );
+
+    if (!response.ok) return null;
+
+    const release = (await response.json()) as GitHubRelease;
+    if (release.draft || release.prerelease) return null;
+
+    const asset = release.assets.find((item) =>
+      item.name.toLowerCase().endsWith(".apk"),
+    );
+
+    return {
+      version: release.tag_name,
+      releaseUrl: release.html_url,
+      publishedAt: release.published_at ?? "",
+      apk: asset
+        ? {
+            fileName: asset.name,
+            fileSize: formatFileSize(asset.size),
+            url: asset.browser_download_url,
+          }
+        : null,
+    };
+  } catch {
+    return null;
+  }
+}
