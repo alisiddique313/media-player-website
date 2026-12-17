@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import ReleaseAutoRefresh from "@/components/downloads/ReleaseAutoRefresh";
 import InstantMirrorDownload from "@/components/downloads/InstantMirrorDownload";
 import PuzzleGameDownload from "@/components/downloads/PuzzleGameDownload";
+import BlockMasterDownload from "@/components/downloads/BlockMasterDownload";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -22,6 +23,7 @@ export default function Page() {
       <PlatformDownload />
       <InstantMirrorDownload />
       <PuzzleGameDownload />
+      <BlockMasterDownload />
       <ReleaseAutoRefresh />
     </Container></section>
   );

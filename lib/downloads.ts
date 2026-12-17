@@ -148,6 +148,43 @@ export async function getLatestDownloads(): Promise<Record<Platform, ReleaseDown
   return { windows, android };
 }
 
+/** Latest Android release for the standalone Block Master puzzle game. */
+export async function getBlockMasterRelease(): Promise<ReleaseDownload | null> {
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/alisiddique313/Block-Master/releases/latest",
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        next: { revalidate: 15 },
+      },
+    );
+
+    if (!response.ok) return null;
+
+    const release = (await response.json()) as GitHubRelease;
+    if (release.draft || release.prerelease) return null;
+
+    const asset = release.assets.find((item) => item.name.toLowerCase().endsWith(".apk"));
+    if (!asset) return null;
+
+    return {
+      version: release.tag_name,
+      fileName: asset.name,
+      fileSize: formatFileSize(asset.size),
+      requirements: "Android",
+      url: asset.browser_download_url,
+      releaseUrl: release.html_url,
+      publishedAt: release.published_at ?? "",
+      releaseNotes: release.body?.trim() ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Latest installable Android build for the standalone 2048 Puzzle game. */
 export async function getPuzzleGameRelease(): Promise<ReleaseDownload | null> {
   try {
