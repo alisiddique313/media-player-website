@@ -4,12 +4,13 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import PlatformDownload from "@/components/downloads/PlatformDownload";
 import { siteConfig } from "@/config/site";
 import ReleaseAutoRefresh from "@/components/downloads/ReleaseAutoRefresh";
+import InstantMirrorDownload from "@/components/downloads/InstantMirrorDownload";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Downloads",
-  description: "Download the official Media Player for Windows (.exe) and Android (.apk).",
+  description: "Download PLAYit and Instant Mirror for Windows and Android.",
   alternates: { canonical: "/downloads" },
 };
 
@@ -18,6 +19,7 @@ export default function Page() {
     <section className="py-16 sm:py-24"><Container>
       <SectionHeading as="h1" title={`Download ${siteConfig.name}`} description="Choose your platform." />
       <PlatformDownload />
+      <InstantMirrorDownload />
       <ReleaseAutoRefresh />
     </Container></section>
   );
