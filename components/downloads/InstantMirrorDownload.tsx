@@ -1,10 +1,13 @@
-import { Monitor, Smartphone, Radio, Wifi, ShieldCheck } from "lucide-react";
+import { Monitor, Smartphone, Radio, Wifi, ShieldCheck, FlaskConical } from "lucide-react";
 import Card from "@/components/ui/Card";
 import DownloadButton from "./DownloadButton";
-import { getInstantMirrorRelease } from "@/lib/downloads";
+import { getInstantMirrorRelease, getInstantMirrorStagingBuild } from "@/lib/downloads";
 
 export default async function InstantMirrorDownload() {
-  const release = await getInstantMirrorRelease();
+  const [release, staging] = await Promise.all([
+    getInstantMirrorRelease(),
+    getInstantMirrorStagingBuild(),
+  ]);
 
   return (
     <Card className="relative mt-8 overflow-hidden p-6 sm:p-8">
@@ -77,8 +80,66 @@ export default async function InstantMirrorDownload() {
             <DownloadButton href={release?.android?.url} label="Download APK" className="w-full" />
           </div>
         </div>
+
+        <div className="mt-8 border-t border-white/10 pt-7">
+          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="mb-1 flex flex-wrap items-center gap-2">
+                <h3 className="text-lg font-bold text-white">Staging builds</h3>
+                <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-xs font-semibold text-amber-200">Testing</span>
+              </div>
+              <p className="text-sm text-slate-400">Latest successful builds from the staging branch. For testing only.</p>
+              {staging ? <p className="mt-1 text-xs text-slate-500">{staging.version} · Updated {new Date(staging.createdAt).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })}</p> : null}
+            </div>
+            {staging ? (
+              <a href={staging.runUrl} target="_blank" rel="noreferrer" className="shrink-0 text-sm font-semibold text-amber-200 transition hover:text-amber-100">
+                View staging build ↗
+              </a>
+            ) : null}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-amber-300/20 bg-amber-950/10 p-5 transition hover:border-amber-300/40">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-white">
+                  <Monitor className="h-5 w-5 text-amber-200" aria-hidden="true" />
+                  <h4 className="font-semibold">Staging Windows</h4>
+                </div>
+                <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${staging?.windows ? "bg-emerald-400/10 text-emerald-300" : "bg-slate-700/60 text-slate-300"}`}>
+                  {staging?.windows ? "Build ready" : "Not available"}
+                </span>
+              </div>
+              <p className="mb-1 text-sm text-slate-300">Windows 10/11</p>
+              <p className="mb-4 min-h-5 text-xs text-slate-500">
+                {staging?.windows ? `${staging.windows.fileName} · ${staging.windows.fileSize}` : "No successful staging Windows artifact found."}
+              </p>
+              <DownloadButton href={staging?.windows?.url} label="Download staging Windows" className="w-full" />
+            </div>
+
+            <div className="rounded-2xl border border-amber-300/20 bg-amber-950/10 p-5 transition hover:border-amber-300/40">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-white">
+                  <Smartphone className="h-5 w-5 text-amber-200" aria-hidden="true" />
+                  <h4 className="font-semibold">Staging Android APK</h4>
+                </div>
+                <span className={`rounded-full px-2 py-1 text-[11px] font-semibold ${staging?.android ? "bg-emerald-400/10 text-emerald-300" : "bg-slate-700/60 text-slate-300"}`}>
+                  {staging?.android ? "Build ready" : "Not available"}
+                </span>
+              </div>
+              <p className="mb-1 text-sm text-slate-300">Android</p>
+              <p className="mb-4 min-h-5 text-xs text-slate-500">
+                {staging?.android ? `${staging.android.fileName} · ${staging.android.fileSize}` : "No successful staging Android artifact found."}
+              </p>
+              <DownloadButton href={staging?.android?.url} label="Download staging APK" className="w-full" />
+            </div>
+          </div>
+          <p className="mt-3 text-center text-[11px] text-slate-500">
+            Staging downloads are GitHub Actions artifact ZIP files and may require a GitHub sign-in. They are separate from the stable release.
+          </p>
+        </div>
+
         <p className="mt-4 text-center text-[11px] text-slate-500">
-          Release details and download links sync automatically from GitHub.
+          Stable release details and download links sync automatically from GitHub.
         </p>
       </div>
     </Card>
