@@ -28,6 +28,7 @@ export type ReleaseDownload = {
 };
 
 type GitHubRelease = {
+  name: string | null;
   tag_name: string;
   html_url: string;
   published_at: string | null;
