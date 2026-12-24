@@ -1,4 +1,4 @@
-import { Monitor, Smartphone, Radio, Wifi, ShieldCheck, FlaskConical } from "lucide-react";
+import { Monitor, Smartphone, Radio, Wifi, ShieldCheck } from "lucide-react";
 import Card from "@/components/ui/Card";
 import DownloadButton from "./DownloadButton";
 import { getInstantMirrorRelease, getInstantMirrorStagingBuild } from "@/lib/downloads";
