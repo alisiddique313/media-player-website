@@ -134,7 +134,7 @@ export default async function InstantMirrorDownload() {
             </div>
           </div>
           <p className="mt-3 text-center text-[11px] text-slate-500">
-            Staging downloads are GitHub Actions artifact ZIP files and may require a GitHub sign-in. They are separate from the stable release.
+            Staging downloads use the public Windows installer (.exe) and Android APK (.apk) attached to the latest staging pre-release. They download directly and are separate from the stable release.
           </p>
         </div>
 
