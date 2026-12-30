@@ -295,3 +295,40 @@ export async function getPuzzleGameRelease(): Promise<ReleaseDownload | null> {
     return null;
   }
 }
+
+/** Latest published Android APK for the standalone Bus Master game. */
+export async function getBusMasterRelease(): Promise<ReleaseDownload | null> {
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/alisiddique313/Bus-Master/releases/latest",
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        next: { revalidate: 15 },
+      },
+    );
+
+    if (!response.ok) return null;
+
+    const release = (await response.json()) as GitHubRelease;
+    if (release.draft || release.prerelease) return null;
+
+    const asset = release.assets.find((item) => item.name.toLowerCase().endsWith(".apk"));
+    if (!asset) return null;
+
+    return {
+      version: release.tag_name,
+      fileName: asset.name,
+      fileSize: formatFileSize(asset.size),
+      requirements: "Android",
+      url: asset.browser_download_url,
+      releaseUrl: release.html_url,
+      publishedAt: release.published_at ?? "",
+      releaseNotes: release.body?.trim() ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
