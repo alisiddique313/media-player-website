@@ -7,12 +7,14 @@ import ReleaseAutoRefresh from "@/components/downloads/ReleaseAutoRefresh";
 import InstantMirrorDownload from "@/components/downloads/InstantMirrorDownload";
 import PuzzleGameDownload from "@/components/downloads/PuzzleGameDownload";
 import BlockMasterDownload from "@/components/downloads/BlockMasterDownload";
+import BusMasterDownload from "@/components/downloads/BusMasterDownload";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Downloads",
-  description: "Download PLAYit and Instant Mirror for Windows and Android.",
+  description: "Download PLAYit, Instant Mirror, and Android games including Bus Master.",
   alternates: { canonical: "/downloads" },
 };
 
@@ -24,6 +26,7 @@ export default function Page() {
       <InstantMirrorDownload />
       <PuzzleGameDownload />
       <BlockMasterDownload />
+      <BusMasterDownload />
       <ReleaseAutoRefresh />
     </Container></section>
   );
